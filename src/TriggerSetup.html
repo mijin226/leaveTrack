@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: Arial, sans-serif; font-size: 14px; padding: 20px; }
+  label { display: block; margin-top: 14px; font-weight: bold; }
+  select, input { width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+  .row { display: flex; gap: 10px; }
+  .row select { flex: 1; }
+  #extraOption { margin-top: 10px; }
+  button { margin-top: 20px; width: 100%; padding: 10px; background: #4472C4; color: #fff; border: none; border-radius: 4px; font-size: 14px; cursor: pointer; }
+  button:hover { background: #2f5496; }
+  #result { margin-top: 12px; color: green; font-weight: bold; text-align: center; }
+</style>
+</head>
+<body>
+
+<label>수집 주기</label>
+<select id="unit" onchange="onUnitChange()">
+  <option value="daily">일 단위 (매일)</option>
+  <option value="weekly">주 단위 (매주)</option>
+  <option value="monthly">월 단위 (매월)</option>
+</select>
+
+<div id="extraOption"></div>
+
+<label>수집 시각</label>
+<div class="row">
+  <select id="hour">
+    <script>
+      for (var h = 0; h < 24; h++) {
+        document.write('<option value="' + h + '"' + (h === 9 ? ' selected' : '') + '>' + h + '시</option>');
+      }
+    </script>
+  </select>
+  <select id="minute">
+    <option value="0">00분</option>
+    <option value="15">15분</option>
+    <option value="30">30분</option>
+    <option value="45">45분</option>
+  </select>
+</div>
+
+<button onclick="save()">예약 저장</button>
+<div id="result"></div>
+
+<script>
+  var WEEK_DAYS = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+
+  function onUnitChange() {
+    var unit = document.getElementById('unit').value;
+    var box  = document.getElementById('extraOption');
+    if (unit === 'weekly') {
+      var opts = WEEK_DAYS.map(function(d, i) {
+        return '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + d + '</option>';
+      }).join('');
+      box.innerHTML = '<label>요일</label><select id="weekDay">' + opts + '</select>';
+    } else if (unit === 'monthly') {
+      var opts2 = '';
+      for (var d = 1; d <= 28; d++) {
+        opts2 += '<option value="' + d + '"' + (d === 1 ? ' selected' : '') + '>' + d + '일</option>';
+      }
+      box.innerHTML = '<label>날짜</label><select id="monthDay">' + opts2 + '</select>';
+    } else {
+      box.innerHTML = '';
+    }
+  }
+
+  function save() {
+    var unit   = document.getElementById('unit').value;
+    var hour   = parseInt(document.getElementById('hour').value);
+    var minute = parseInt(document.getElementById('minute').value);
+    var weekDay  = unit === 'weekly'  ? parseInt(document.getElementById('weekDay').value)  : 1;
+    var monthDay = unit === 'monthly' ? parseInt(document.getElementById('monthDay').value) : 1;
+
+    google.script.run
+      .withSuccessHandler(function(msg) {
+        document.getElementById('result').textContent = msg;
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('result').style.color = 'red';
+        document.getElementById('result').textContent = '오류: ' + err.message;
+      })
+      .saveTriggerConfig({ unit: unit, weekDay: weekDay, monthDay: monthDay, hour: hour, minute: minute });
+  }
+</script>
+</body>
+</html>
