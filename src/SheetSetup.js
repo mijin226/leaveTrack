@@ -5,7 +5,7 @@ function setupSheets() {
   if (oldDash) oldDash.setName(SHEET.DASHBOARD);
 
   _ensureSheet(ss, SHEET.EMPLOYEE, [
-    '사번', '이름', '입사일', '부서', '재직상태', '슬랙ID'
+    '사번', '직원명', '입사일', '부서', '재직상태', '슬랙ID'
   ]);
 
   _ensureSheet(ss, SHEET.LEAVE_LOG, [
@@ -43,13 +43,13 @@ function _ensureDashboard(ss) {
   if (!sheet) sheet = ss.insertSheet(SHEET.DASHBOARD);
   if (sheet.getLastRow() > 0) return;
 
-  sheet.getRange('A1').setValue('직원별 휴가 현황').setFontWeight('bold');
+  sheet.getRange('A1').setValue('직원별 휴가 사용 현황').setFontWeight('bold');
   sheet.getRange('A2:F2').setValues([[
-    '사번', '이름', '부서', '발생일수', '사용일수', '잔여일수'
+    '사번', '직원명', '부서', '발생일수', '사용일수', '잔여일수'
   ]]).setFontWeight('bold').setBackground('#4472C4').setFontColor('#FFFFFF');
 
-  sheet.getRange('H1').setValue('부서별 잔여합계').setFontWeight('bold');
-  sheet.getRange('H2:J2').setValues([['부서', '재직인원', '잔여합계']])
+  sheet.getRange('H1').setValue('부서별 잔여 연차량 합산').setFontWeight('bold');
+  sheet.getRange('H2:J2').setValues([['부서', '재직인원', '잔여일수']])
     .setFontWeight('bold').setBackground('#4472C4').setFontColor('#FFFFFF');
 
   _refreshFutureLeaves(sheet);
@@ -62,7 +62,7 @@ function _ensureMonthlyDashboard(ss) {
   if (!sheet) sheet = ss.insertSheet(SHEET.DASHBOARD_MONTHLY);
   if (sheet.getLastRow() > 0) return;
 
-  var headers = ['사번','이름','부서','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','연간합계'];
+  var headers = ['사번','직원명','부서','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','연간합계'];
   sheet.getRange(1, 1).setValue('월별 휴가 사용 현황').setFontWeight('bold');
   sheet.getRange(2, 1, 1, headers.length)
     .setValues([headers])
@@ -156,13 +156,13 @@ function _refreshDeptSummary(dash, empData) {
 }
 
 function _refreshFutureLeaves(dash) {
-  dash.getRange('H12').setValue('향후 휴가 사용자').setFontWeight('bold');
-  dash.getRange('H13:J13').setValues([['이름', '사용일자', '시간대']])
+  dash.getRange('H12').setValue('향후 연차 사용 예정자').setFontWeight('bold');
+  dash.getRange('H13:J13').setValues([['직원명', '사용일자', '비고']])
     .setFontWeight('bold').setBackground('#4472C4').setFontColor('#FFFFFF');
 
   // cond: 날짜가 실제 date 값이고 오늘 이후인 행
   var c = 'ISNUMBER(휴가사용DB!C2:C),휴가사용DB!C2:C>=TODAY()';
-  // 시간대 표시: 시간대가 있으면 그대로, 없고 연차면 "연차", 나머지는 공백
+  // 비고 표시: 시간대가 있으면 그대로, 없고 연차면 "연차", 나머지는 공백
   var timeSlotCol =
     'IF(FILTER(휴가사용DB!D2:D,' + c + ')<>"",' +
       'FILTER(휴가사용DB!D2:D,' + c + '),' +
@@ -202,7 +202,7 @@ function refreshMonthlyDashboard() {
   if (!empSheet || !sheet) return;
 
   var year    = new Date().getFullYear();
-  var headers = ['사번','이름','부서','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','연간합계'];
+  var headers = ['사번','직원명','부서','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월','연간합계'];
 
   sheet.getRange(1, 1).setValue('월별 휴가 사용 현황 (' + year + '년)');
 
@@ -232,7 +232,7 @@ function refreshMonthlyDashboard() {
     if (!empId) return;
 
     if (usageIndex[empId] !== undefined) {
-      // 기존 행: 이름·부서 갱신 + 수식 전체 재작성 (이전 버전 수식 교체)
+      // 기존 행: 직원명·부서 갱신 + 수식 전체 재작성 (이전 버전 수식 교체)
       var existRow = usageIndex[empId];
       sheet.getRange(existRow, 2, 1, 2).setValues([[emp[EMP_COL.NAME], emp[EMP_COL.DEPT]]]);
       sheet.getRange(existRow, 4, 1, 13).setValues([_buildMonthFormulas(empId, year, existRow)]);

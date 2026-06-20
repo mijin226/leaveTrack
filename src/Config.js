@@ -23,7 +23,7 @@ var ERR_COL = {
 // Column indices (0-based) for 직원DB
 var EMP_COL = {
   EMP_ID:     0, // 사번
-  NAME:       1, // 이름
+  NAME:       1, // 직원명
   JOIN_DATE:  2, // 입사일
   DEPT:       3, // 부서
   STATUS:     4, // 재직상태
